@@ -6,7 +6,8 @@ Site `6b2db2c7d719e4772efd18b5`, staging https://trobexis-nouveau.webflow.io. Th
 - All fifteen pages are built and published to staging (IDs in `ids.json`): Home, Platform, Industries, four industry pages (folder `industry`), Partners, About, Our experts, Insights, one article (folder `insight`), Contact, Book a demo, Privacy policy.
 - Navbar, CTA and Footer are components (group Global), used on every page.
 - Every page has a title and meta description.
-- Not built yet: CMS collections (industry pages and the article are static pages for now), interactions, hover states, mobile menu, 404, Open Graph image, form label `for` links and success/error copy, page links (links are plain URLs).
+- Hovers are CSS transitions on the classes (links underline to amber, rows fill amber). Four interactions exist: `i-aa30e017` Step through handover stages on scroll (site, class `steps`), `i-84a4b32e` Scale button icon on hover (site, class `button`, target `button_icon` filtered `within` the trigger so only the hovered button moves), `i-4c5de336` / `i-40b9e225` Open / Close mobile menu on click (Navbar component; menu layer `67842f8a-…85218`).
+- Not built yet: CMS collections (industry pages and the article are static pages for now), 404, Open Graph image, form label `for` links and success/error copy, page links (links are plain URLs). Figma has not been synced with the menu, hovers, stages motion or spec-row spacing.
 - Build with `python3 ../webflow/site.py` from `builder/`; it writes `out/pages/<page>.html` and `.css` and the shared `out/registry.json`.
 - Colours are raw `var(--_color---…)` references. They resolve on the published site but are not bound to variables in the Designer.
 
@@ -29,3 +30,8 @@ Site `6b2db2c7d719e4772efd18b5`, staging https://trobexis-nouveau.webflow.io. Th
 
 ## Assets
 Photos imported with `import_image_from_url` from this repo's raw GitHub URLs, then `compress_assets` to AVIF (12.1 MB to 264 KB for six). The map is `assets/embeds/world-map-v2.webp`, rendered from `world-map.svg` with Geist Mono embedded.
+
+## Interactions (IX3 via data_interactions_tool)
+- A Set action (`tt:3`) that only shows an element will not replay after another interaction hides it; pair it with a tween and make the close timeline tween then hide (`position` on the hide). The first close-only-Set version left the menu open on the second close.
+- Child-of-trigger hover: target the child class with `filterContext {relationship:"within", filterBy:["wf:class",[<trigger class id>]]}`. Verified: only the hovered button's icon scales.
+- Stagger on a class target runs in DOM order per `steps` block; verified on staging at 0.45s each.

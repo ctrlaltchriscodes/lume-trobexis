@@ -44,3 +44,12 @@ button.button{border:0;cursor:pointer;font:inherit}
 
 .section_spec{padding-bottom:56px}
 @container (max-width:600px){.section_spec{padding-bottom:40px}}
+/* Stages step through on scroll (Webflow: "Step through handover stages on scroll") */
+.is-live .steps .step{opacity:.3;transition:opacity .45s ease-out}
+.is-live .steps .step_bar{transform:scaleX(0);transform-origin:0 50%;transition:transform .6s cubic-bezier(.22,.61,.36,1)}
+.is-live .steps.in .step{opacity:1}.is-live .steps.in .step_bar{transform:scaleX(1)}
+.is-live .steps .step:nth-child(2),.is-live .steps .step:nth-child(2) .step_bar{transition-delay:.45s}
+.is-live .steps .step:nth-child(3),.is-live .steps .step:nth-child(3) .step_bar{transition-delay:.9s}
+.is-live .steps .step:nth-child(4),.is-live .steps .step:nth-child(4) .step_bar{transition-delay:1.35s}
+.is-live .steps .step:nth-child(5),.is-live .steps .step:nth-child(5) .step_bar{transition-delay:1.8s}
+@media (prefers-reduced-motion:reduce){.is-live .steps .step{opacity:1;transition:none}.is-live .steps .step_bar{transform:none;transition:none}}
