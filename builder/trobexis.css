@@ -56,3 +56,7 @@ button.button{border:0;cursor:pointer;font:inherit}
 /* Other industries follows a white section on industry pages, so it needs its own top padding */
 .section_next{padding-top:136px}
 @container (max-width:600px){.section_next{padding-top:80px}}
+/* Mode cards grow with their copy; one column on phones (Trobexis copy is longer than Linehaul's hub codes) */
+.hub{height:auto;min-height:260px;gap:16px}
+@container (max-width:767px){.hub{min-height:200px;padding:16px}.hub_code{font-size:46px;line-height:48px;letter-spacing:-1.2px}}
+@container (max-width:600px){.hub{height:auto;min-height:160px}.hub_grid{grid-template-columns:minmax(0,1fr)}}
