@@ -4,6 +4,7 @@ import base64, json, re, datetime
 from barcode.codex import Code128
 
 INK, HV = '#001632', '#FFB607'
+LIVE = 1   # 0 draws plain boxes for fields and buttons, for the Figma frames
 REF = 'MOB 4471-0926'
 b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 PH = '../assets/photos/'
@@ -55,6 +56,8 @@ link = lambda t, to: f'<a href="#/{to}" class="text-link">{t} {ARW}</a>'
 row = lambda a, b: f'<div class="data_row"><span>{a}</span><b>{b}</b></div>'
 im = lambda k, c: f'<div class="{c} img-{k}"></div>'
 doc = lambda a, b, w='': f'<div class="doc_row"><b>{a}</b><span class="{w}">{b}</span></div>'
+sbtn = lambda t: (f'<button class="button" type="submit"><span class="button_text">{t}</span><span class="button_icon">{ARW}</span></button>' if LIVE else f'<div class="button"><span class="button_text">{t}</span><span class="button_icon">{ARW}</span></div>')
+form = lambda cls, name, inner: f'<form class="{cls}" name="{name}">{inner}</form>' if LIVE else f'<div class="{cls}">{inner}</div>'
 chips = lambda xs: '<div class="chips">' + ''.join(f'<span class="chip">{x}</span>' for x in xs) + '</div>'
 
 # ---------- the brand ----------
@@ -179,7 +182,7 @@ def home():
 <h1 class="heading-hero">Move your<br>workforce<br>forward.</h1><div class="hero_photo img-hero"><div class="hero_fade"></div><div class="hero_fade is-bottom"></div></div>
 <div class="hero_bottom"><div class="hero_intro"><p class="text-large">Leave uncertainty behind. One global platform takes every worker from their front door to the deck, and home again.</p><div class="button_group">{btn('Book a demo')}{btn('Tour the platform','platform','is-secondary')}</div></div>
 <div class="tracker"><div class="tracker_head"><div class="tracker_id">{REF}</div><div class="tag">In transit</div></div><div class="tracker_route"><div class="tracker_code">Door</div><div class="tracker_line"><div class="tracker_track"><div class="tracker_done"></div></div></div><div class="tracker_code">Deck</div></div><div class="tracker_data"><div class="tracker_cell"><span>Now</span><b>Karratha heliport</b></div><div class="tracker_cell"><span>On deck</span><b>Thu 08:15</b></div><div class="tracker_cell"><span>Cleared</span><b>12 of 12</b></div></div>{bar('tracker_barcode')}</div></div></div></header>
-<section class="section_statement"><div class="statement_panel"><p class="statement_text">{sp(w1)} {sp(w2,'is-unread')}</p><div class="statement_code">{bar('statement_barcode')}<div class="statement_digits"><span>MOB</span><span>4471</span><span>0926</span><span>DOOR</span><span>DECK</span></div></div></div></section>
+<section class="section_statement"><div class="statement_panel"><p class="statement_text">{(sp(w1)+' '+sp(w2,'is-unread')) if LIVE else w1+'<span class="is-unread">'+w2+'</span>'}</p><div class="statement_code">{bar('statement_barcode')}<div class="statement_digits"><span>MOB</span><span>4471</span><span>0926</span><span>DOOR</span><span>DECK</span></div></div></div></section>
 <section class="section_departures"><div class="padding-global"><div class="section_head"><div class="section_title">{lab('Inside TrobexisOne')}{h2('Mobilising this week.','Cleared before they leave.')}</div><div class="section_aside"><p class="text-regular">Every crew change with its route, its mode and how many travellers have passed their checks. Sample data, shown as planners see it.</p>{link('Tour the platform','platform')}</div></div>
 <div class="departures_table"><div class="departure_head"><span>Crew change</span><span>Route</span><span>Mode</span><span>Departs</span><span>On site</span><span>Cleared to travel</span></div>{''.join(dep(d) for d in deps)}</div></div></section>
 <section class="section_modes"><div class="padding-global"><div class="modes_component"><div class="modes_sticky"><div class="section_title">{lab('Industries')}{h2('Any industry.','Same platform.')}</div><p class="text-regular modes_text">A door-to-deck SaaS solution, with an offering shaped for each sector. The roster changes. The source of truth doesn’t.</p><div class="modes_list">{''.join(f'<div class="modes_item{" is-active" if i==0 else ""}">{"<div class=%smodes_marker%s></div>" % (chr(34),chr(34)) if i==0 else ""}{x["name"]}</div>' for i,x in enumerate(IND))}</div></div>
@@ -237,6 +240,7 @@ def experts():
             + sec('signup', f'<div class="signup"><div class="signup_copy">{H("Connect with our experts.","","h2","heading-h3")}{P("Need a speaker, a panellist or a second opinion on a mobilisation? Get in touch.")}</div><div class="signup_form">{btn("Contact us","contact")}</div></div>') + FOOT)
 
 def fld(label, n, val, kind='text', opts=None):
+    if not LIVE: return f'<div class="field"><div class="field_label">{label}</div><div class="field_input{" is-area" if kind=="area" else ""}">{val or (opts[0] if opts else "")}</div></div>'
     a = f'id="{n}" name="{label}" class="field_input{" is-area" if kind=="area" else ""}"'
     i = f'<textarea {a} placeholder="{val}"></textarea>' if kind == 'area' else f'<select {a}>' + ''.join(f'<option>{o}</option>' for o in opts) + '</select>' if kind == 'select' else f'<input {a} type="{kind}" placeholder="{val}">'
     return f'<div class="field"><label class="field_label" for="{n}">{label}</label>{i}</div>'
@@ -246,7 +250,7 @@ def insights():
     return (top + sec('page-head', H('From the field.', '', 'h1', 'heading-hero'), 'is-short')
             + f'<section class="section_lead"><div class="padding-global"><a href="#/insight" class="lead">{im(L["img"],"lead_img")}<div class="lead_body"><div class="lead_meta"><span>{L["cat"]}</span><span>{L["date"]}</span></div><h2 class="heading-h3">{L["name"]}</h2>{P(L["excerpt"])}<div class="lead_foot"><div class="text-link">Read the article {ARW}</div></div></div></a></div></section>'
             + sec('article-list', arow(ARTICLES[1:]))
-            + sec('signup', f'<div class="signup"><div class="signup_copy">{H("Get Trobexis insights.","","h2","heading-h3")}{P("The latest in logistics technology and company news. Unsubscribe whenever you like.")}</div><form class="signup_form" name="Insights Signup">{fld("Work email","signup-email","you@company.com","email")}<button class="button" type="submit"><span class="button_text">Subscribe</span><span class="button_icon">{ARW}</span></button></form></div>') + FOOT)
+            + sec('signup', f'<div class="signup"><div class="signup_copy">{H("Get Trobexis insights.","","h2","heading-h3")}{P("The latest in logistics technology and company news. Unsubscribe whenever you like.")}</div>{form("signup_form","Insights Signup",fld("Work email","signup-email","you@company.com","email")+sbtn("Subscribe"))}</div>') + FOOT)
 def rich(h):
     h = h.replace('<h2>', '<h2 class="heading-h4">').replace('<ul>', '<ul class="rt_list">').replace('<blockquote>', '<blockquote class="rt_quote">')
     return '<div class="text-rich-text">' + re.sub(r'<li>(.*?)</li>', r'<li><div class="li_mark"></div><div>\1</div></li>', h) + '</div>'
@@ -257,12 +261,12 @@ def insight():
             + sec('article-body', f'<div class="article-body">{body}<div class="author"><div class="author_mark">JT</div><div class="case_person"><b>{L["author"]}</b><span>{L["role"]}</span></div></div></div>')
             + sec('related', head2('Keep reading.', 'More from the field.', link('All insights', 'insights')) + arow(ARTICLES[1:]), 'is-white') + FOOT)
 def contact():
-    form = f'<div class="form_row">{fld("Name","name","Your full name")}{fld("Work email","email","you@company.com","email")}</div><div class="form_row">{fld("Company","company","Where you work")}{fld("Industry","industry","","select",["Energy","Mining","Renewables","Marine","Something else"])}</div>{fld("Message","message","Tell us about your roster, your sites and what’s not working.","area")}<div class="form_foot"><button class="button" type="submit"><span class="button_text">Send message</span><span class="button_icon">{ARW}</span></button><p class="form_note">Media, speaking and partner enquiries welcome.</p></div>'
+    body = f'<div class="form_row">{fld("Name","name","Your full name")}{fld("Work email","email","you@company.com","email")}</div><div class="form_row">{fld("Company","company","Where you work")}{fld("Industry","industry","","select",["Energy","Mining","Renewables","Marine","Something else"])}</div>{fld("Message","message","Tell us about your roster, your sites and what’s not working.","area")}<div class="form_foot">{sbtn("Send message")}<p class="form_note">Media, speaking and partner enquiries welcome.</p></div>'
     of = lambda a, b, c, d: f'<div class="office"><div class="office_city">{a}</div><div class="office_time">{b}</div><p class="text-regular">{c}</p><a class="office_phone" href="mailto:{d}">{d}</a></div>'
-    return (top + f'<section class="section_contact"><div class="padding-global"><div class="contact"><div class="contact_side"><div class="contact_copy">{H("Talk to","Trobexis.")}{P("One global platform linking workforce logistics demand to operational execution. Tell us what you’re moving and we’ll take it from there.","text-large")}</div><div class="contact_lines">{row("Email","info@trobexis.com")}{row("Global HQ","Melbourne, Australia")}{row("Also in","London, Houston, Anchorage")}</div></div><form class="form" name="Contact">{form}</form></div></div></section>'
+    return (top + f'<section class="section_contact"><div class="padding-global"><div class="contact"><div class="contact_side"><div class="contact_copy">{H("Talk to","Trobexis.")}{P("One global platform linking workforce logistics demand to operational execution. Tell us what you’re moving and we’ll take it from there.","text-large")}</div><div class="contact_lines">{row("Email","info@trobexis.com")}{row("Global HQ","Melbourne, Australia")}{row("Also in","London, Houston, Anchorage")}</div></div>{form("form","Contact",body)}</div></div></section>'
             + sec('offices', head2('Four offices.', 'One platform.') + '<div class="office_grid">' + ''.join(of(*o) for o in OFFICES) + '</div>', 'is-white') + FOOT)
 def demo():
-    return (top + f'<section class="section_track"><div class="track_panel">{H("See it move.","","h1","heading-hero")}<form class="track_bar" name="Book A Demo"><input class="track_input" id="demo-email" name="Work email" type="email" aria-label="Work email" placeholder="you@company.com"><button class="button" type="submit"><span class="button_text">Book a demo</span><span class="button_icon">{ARW}</span></button></form>{bar("statement_barcode")}</div></section>'
+    return (top + f'<section class="section_track"><div class="track_panel">{H("See it move.","","h1","heading-hero")}{form("track_bar","Book A Demo",('<input class="track_input" id="demo-email" name="Work email" type="email" aria-label="Work email" placeholder="you@company.com">' if LIVE else '<div class="track_input">you@company.com</div>')+sbtn("Book a demo"))}{bar("statement_barcode")}</div></section>'
             + sec('result', f'<div class="result-head">{h2("What you’ll see:","one worker, door to deck.")}<div class="tracker_data"><div class="tracker_cell"><span>From</span><b>Perth</b></div><div class="tracker_cell"><span>To</span><b>Offshore, North West Shelf</b></div><div class="tracker_cell"><span>On deck</span><b>Thu 08:15</b></div></div></div><div class="result-grid" aria-hidden="true"><div class="result_main">{log(7)}</div><div class="result_side">{CLEAR}<div class="journal_block is-accent"><div class="platform_card-title">Sample data</div><div class="handler">{REF}</div><div class="handler_line">A made-up mobilisation, shown the way planners and travellers see it.</div></div></div></div>') + FOOT)
 def e404():
     return top + f'<section class="section_lost"><div class="lost"><div class="lost_copy">{H("Lost in","transit.","h1","heading-hero")}{P("This page missed its connection. Your crew, on the other hand, is fine.","text-large")}<div class="button_group">{btn("Back to home","home")}{btn("Book a demo","demo","is-secondary")}</div></div><div class="lost_code">' + ''.join(f'<div class="lost_bar" style="width:{w}px;height:{h}px;margin-top:{m}px"></div>' for w, h, m in [(28,300,0),(10,300,24),(10,300,0),(42,300,60),(18,300,10),(10,300,110),(28,300,40),(42,300,150),(10,300,70),(18,300,190),(28,300,120),(10,300,230),(42,300,170),(10,300,260),(18,300,210)]) + '</div></div></section>' + FOOT
@@ -272,7 +276,7 @@ def privacy():
 def brand():
     sw = lambda n, h, t='', dark=0: f'<div class="sw" style="background:{h};color:{"#fff" if dark else INK}"><b>{n}</b><span>{h}</span><em>{t}</em></div>'
     lock = lambda bg, tile, line, dot, txt: f'<div class="lock" style="background:{bg};color:{txt}">{mark(56,tile,line,dot)}<span class="lock_text">Trobexis</span></div>'
-    return (top + sec('page-head', f'<div class="split-head">{H("Trobexis,","sharpened.")}<div class="split-head_aside">{P("An evolution, not a new brand. The blue and the amber stay. The cloud and plane become one arc from door to deck.","text-large")}</div></div>', 'is-short')
+    return ((top if LIVE else '') + sec('page-head', f'<div class="split-head">{H("Trobexis,","sharpened.")}<div class="split-head_aside">{P("An evolution, not a new brand. The blue and the amber stay. The cloud and plane become one arc from door to deck.","text-large")}</div></div>', 'is-short')
             + sec('brand', '<div class="brand_grid">'
                   + f'<div class="brand_tile is-wide"><div class="brand_cap">Mark</div><div class="mark_big">{mark(220)}</div><p class="text-regular">The old mark was a plane inside a cloud. The new one keeps the dome of the cloud and the line of flight, and says what Trobexis does: a journey that starts at a front door and ends, in amber, where the worker needs to be.</p></div>'
                   + f'<div class="brand_tile"><div class="brand_cap">Small sizes</div><div class="fav_row">{mark(64)}{mark(32)}{mark(16,r=6)}</div><p class="text-regular">Favicon and app icon. Holds at 16px.</p></div>'
@@ -280,11 +284,43 @@ def brand():
                   + f'<div class="brand_tile"><div class="brand_cap">Type</div><div class="type_big">Aa</div><p class="text-regular"><b>Funnel Display</b> for headings, <b>Funnel Sans</b> for text and <b>Geist Mono</b> for references and times. They replace Barlow.</p></div>'
                   + f'<div class="brand_tile is-full"><div class="brand_cap">Colour</div><div class="sw_grid">{sw("Deck navy",INK,"Text, inverse panels",1)}{sw("Trobexis blue","#004E89","Mark, kept from today",1)}{sw("Beacon amber",HV,"The one loud colour, kept from today")}{sw("Amber deep","#E89C00","Markers and fills")}{sw("Steel","#586B84","Quiet text",1)}{sw("Line","#C9D4E0","Rules")}{sw("Fog","#EDF1F5","Page")}{sw("White","#FFFFFF","Cards")}</div></div>'
                   + f'<div class="brand_tile is-full"><div class="brand_cap">Photography</div><div class="ph_grid">{im("hero","ph")}{im("energy","ph")}{im("mining","ph")}{im("wind","ph")}{im("boat","ph")}{im("camp","ph")}</div><p class="text-regular">Pale, quiet and real places, with amber as the only colour in frame. These are AI-generated stand-ins for the direction. Trobexis’ own site and crew photography should replace them.</p></div>'
-                  + '</div>') + FOOT)
+                  + '</div>') + (FOOT if LIVE else ''))
 
 PAGES = [('home', 'Home', home), ('platform', 'Platform tour', platform), ('industries', 'Industries', industries)] + [(x['slug'], x['name'], (lambda k: lambda: industry(k))(x['slug'])) for x in IND] + [
     ('partners', 'Partners', partners), ('about', 'About', about), ('experts', 'Our experts', experts), ('insights', 'Insights', insights), ('insight', 'Insight', insight), ('contact', 'Contact', contact), ('demo', 'Book a demo', demo), ('privacy', 'Privacy policy', privacy), ('brand', 'Brand', brand), ('404', 'Page not found', e404)]
 MENU = f'<div class="menu"><div class="menu_top">{logo}<div class="navbar_burger">{ic("<path d=%sM5 5 15 15M15 5 5 15%s/>" % (chr(34),chr(34)),n="Close")}</div></div><div class="menu_links">' + ''.join(f'<a href="#/{k}" class="menu_link">{t}</a>' for t, k in NAVL + [('Contact', 'contact')]) + f'</div><div class="menu_foot">{btn("Book a demo")}{btn("Tour the platform","platform","is-secondary")}</div></div>'
+
+
+# ---------- static frames for Figma ----------
+FRAMES = [('home', 'Home', 'Core pages'), ('platform', 'Platform', 'Core pages'), ('industries', 'Industries', 'Core pages'), ('partners', 'Partners', 'Core pages'), ('about', 'About', 'Core pages'), ('experts', 'Our Experts', 'Core pages'),
+          ('insights', 'Insights', 'Core pages'), ('contact', 'Contact', 'Core pages'), ('demo', 'Book a Demo', 'Core pages'), ('energy', 'Industry (CMS template)', 'CMS templates'), ('insight', 'Insight (CMS template)', 'CMS templates'),
+          ('404', '404', 'Utility pages'), ('privacy', 'Privacy Policy', 'Utility pages')]
+T_ = 'Plain text'
+CMS = {
+ 'Industries': ('/industry/[slug]', 'Industry template, Home, Industries, footer', len(IND), [('Name', T_), ('Slug', 'Slug'), ('Order', 'Number'), ('Summary', T_), ('Image', 'Image'), ('Heading', T_), ('Heading muted', T_), ('Intro', T_), ('Fact 1 to 2 label', T_), ('Fact 1 to 2 value', T_), ('Stat value', T_), ('Stat label', T_), ('Lead heading', T_), ('Lead heading muted', T_), ('About', T_), ('Pillar 1 to 6 title', T_), ('Pillar 1 to 6 text', T_), ('Arrival place', T_), ('Arrival label', T_), ('Other industries', 'Multi-reference to Industries'), ('Meta description', T_)]),
+ 'Insights': ('/insight/[slug]', 'Insight template, Home, Insights', len(ARTICLES), [('Name', T_), ('Slug', 'Slug'), ('Category', 'Option'), ('Publish date', 'Date'), ('Read time', T_), ('Excerpt', T_), ('Image', 'Image'), ('Author', 'Reference to Team'), ('Body', 'Rich text'), ('Featured', 'Switch'), ('Related', 'Multi-reference to Insights'), ('Meta description', T_)]),
+ 'Team': ('No page', 'About, Our Experts, Insight', len(TEAM), [('Name', T_), ('Slug', 'Slug'), ('Role', T_), ('Initials', T_), ('Portrait', 'Image, optional'), ('LinkedIn', 'Link'), ('Order', 'Number')]),
+ 'Partners': ('No page', 'Partners, Home', len(PARTNERS), [('Name', T_), ('Slug', 'Slug'), ('Category', T_), ('Description', T_), ('Website', 'Link'), ('Order', 'Number')]),
+ 'Offices': ('No page', 'Contact', len(OFFICES), [('Name', T_), ('Slug', 'Slug'), ('Region', T_), ('Address', T_), ('Email', 'Email'), ('Order', 'Number')]),
+ 'Modules': ('No page', 'Platform', len(MODULES), [('Name', T_), ('Slug', 'Slug'), ('Order', 'Number'), ('Description', T_), ('Feature 1 to 6', T_)]),
+}
+def cms(): return '<div class="spec-sheet"><h2 class="heading-h2">CMS Collections</h2><div class="cms_grid">' + ''.join(f'<div class="cms"><div class="cms_head"><h3 class="heading-h4">{n}</h3><div class="cms_route">{r}</div><div class="cms_tpl">Used on: {u}. {c} items, {len(f)} fields.</div></div>' + ''.join(f'<div class="cms_row"><b>{a}</b><span>{b}</span></div>' for a, b in f) + '</div>' for n, (r, u, c, f) in CMS.items()) + '</div></div>'
+def cover(): return f'<div class="cover"><div class="cover_top">{logo}<div class="tracker_id">Website and brand by LUME</div></div><div class="cover_title">Trobexis</div>{bar("cover_code")}</div>'
+def og(): return f'<div class="og">{logo}<div class="og_title">Move your workforce forward.</div><div class="og_foot">{bar("og_code")}<div class="tracker_id">Workforce logistics, door to deck</div></div></div>'
+EXTRA = [('Mobile Menu', 'comp', 390, lambda: MENU), ('Brand', 'start', 1440, brand), ('CMS Collections', 'start', 1440, cms), ('Cover', 'start', 1920, cover), ('og_image — Card', 'start', 1200, og),
+         ('favicon — 32', 'start', 32, lambda: f'<div class="fav">{mark(32)}</div>'), ('webclip — 256', 'start', 256, lambda: f'<div class="clip">{mark(256, "", "#fff", HV)}</div>')]
+def frames_html():
+    global LIVE
+    LIVE = 0; fn = {k: f for k, t, f in PAGES}; fr = []
+    for k, t, sct in FRAMES:
+        fr.append(f'<div class="frame" data-name="{t} - Desktop 1440" data-to="{sct}" style="width:1440px">{fn[k]()}</div>')
+        if sct != 'Utility pages': fr.append(f'<div class="frame" data-name="{t} - Mobile 390" data-to="{sct}" style="width:390px">{fn[k]()}</div>')
+    for n, to, w, f in EXTRA: fr.append(f'<div class="frame" data-name="{n}" data-to="{to}" style="width:{w}px">{f()}</div>')
+    LIVE = 1
+    css = open('style.css').read() + open('pages.css').read() + open('trobexis.css').read()
+    imgs = ''.join(f".img-{k}{{background-image:url(data:image/webp;base64,{b64(PH+k+'.webp')})}}" for k in KEYS)
+    h = f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Trobexis frames</title><style>{font}{css}{imgs}.clip{{background:#004E89}}body{{background:#888}}.frame{{margin-bottom:40px}}</style></head><body>' + ''.join(fr) + '</body></html>'
+    open('figma/frames.html', 'w').write(h.replace('#0F1416', INK).replace('#D6FF3D', HV)); print(len(fr), 'frames')
 
 if __name__ == '__main__':
     css = open('style.css').read() + open('pages.css').read() + open('live.css').read() + open('trobexis.css').read()
@@ -296,3 +332,4 @@ if __name__ == '__main__':
     html = html.replace('#0F1416', INK).replace('#D6FF3D', HV)
     open('../trobexis-prototype.html', 'w').write(html)
     print(len(PAGES), 'pages', len(html) // 1024, 'KB')
+    frames_html()

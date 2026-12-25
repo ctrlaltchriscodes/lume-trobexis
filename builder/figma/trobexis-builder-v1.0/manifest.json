@@ -1,0 +1,15 @@
+{
+  "name": "Trobexis Builder v1.0",
+  "id": "trobexis-builder-v1-local-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}

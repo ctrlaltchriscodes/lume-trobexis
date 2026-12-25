@@ -1,0 +1,40 @@
+{
+  "name": "Linehaul Builder v5.1",
+  "id": "linehaul-builder-v5-1-local-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  },
+  "menu": [
+    {
+      "name": "Build or update",
+      "command": "build"
+    },
+    {
+      "separator": true
+    },
+    {
+      "name": "Accent: Hi-vis",
+      "command": "accent:hi-vis"
+    },
+    {
+      "name": "Accent: Beacon",
+      "command": "accent:beacon"
+    },
+    {
+      "name": "Accent: Cold chain",
+      "command": "accent:cold-chain"
+    },
+    {
+      "name": "Accent: Night shift",
+      "command": "accent:night-shift"
+    }
+  ]
+}

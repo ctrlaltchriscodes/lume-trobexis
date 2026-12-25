@@ -67,8 +67,11 @@ python3 check.py        # links, one h1 per page, labels, overflow at nine width
 
 `trobexis.py` holds every page and all the copy. `style.css`, `pages.css` and `live.css` are Linehaul's, unchanged. `trobexis.css` holds the palette and the few new pieces. `build.py` is kept only for the dotted world map.
 
+## Figma
+
+`builder/figma/trobexis-builder-v1.0/` is a local Figma plugin that builds every frame, component and variable. See its README. `python3 figma/make.py` (from `builder/`) rebuilds it from `figma/frames.html`, and `node test.js` (from `builder/figma/`) runs it in a simulated Figma. `tokens.json` lists the variables and text styles.
+
 ## Not done yet
 
-- No Figma frames. The Figma file holds the photos only, and the Figma MCP hit the Starter call limit while this was built.
-- No Webflow work, CMS spec or handoff pack.
-- No Open Graph image.
+- The plugin hasn't been run in real Figma.
+- The Webflow staging site (a brand new site, not the live one) hasn't been started. It needs a blank site first.
