@@ -51,7 +51,7 @@ VARMAP = {'--ink': ('text--primary', 'background--inverse', 'border--strong'), '
 ACC = {'--hv': 'accent--main', '--hvd': 'accent--deep', '--olive': 'accent--muted-text'}
 KEEPFONT = {'font-family', 'font-size', 'font-weight', 'line-height', 'font-style'}
 DROP = re.compile(r'^(box-sizing|container-|border-image|background-(position|size|repeat|attachment|origin|clip)|font-(variant|stretch|size-adjust|kerning|optical|feature|variation|synthesis)|transition|appearance|-webkit-|text-decoration-skip|text-decoration-style|cursor|outline|overflow-clip|text-size-adjust|font-palette|font-language)')
-RESET = {'width': 'auto', 'height': 'auto', 'max-width': 'none', 'min-width': '0px', 'min-height': '0px', 'position': 'static', 'flex-grow': '0', 'flex-shrink': '1', 'flex-basis': 'auto', 'aspect-ratio': 'auto', 'top': 'auto', 'left': 'auto', 'right': 'auto', 'bottom': 'auto', 'grid-column-start': 'auto', 'grid-column-end': 'auto',
+RESET = {'text-decoration-line': 'none', 'text-decoration-color': 'currentcolor', 'text-decoration-thickness': 'auto', 'text-underline-offset': 'auto', 'display': 'block', 'margin-top': '0px', 'margin-bottom': '0px', 'margin-left': '0px', 'margin-right': '0px', 'padding-top': '0px', 'padding-bottom': '0px', 'padding-left': '0px', 'padding-right': '0px', 'width': 'auto', 'height': 'auto', 'max-width': 'none', 'min-width': '0px', 'min-height': '0px', 'position': 'static', 'flex-grow': '0', 'flex-shrink': '1', 'flex-basis': 'auto', 'aspect-ratio': 'auto', 'top': 'auto', 'left': 'auto', 'right': 'auto', 'bottom': 'auto', 'grid-column-start': 'auto', 'grid-column-end': 'auto',
          'row-gap': '0px', 'column-gap': '0px', 'justify-content': 'flex-start', 'align-items': 'stretch', 'flex-direction': 'row', 'flex-wrap': 'nowrap', 'white-space': 'normal', 'order': '0', 'border-top-left-radius': '0px', 'border-top-right-radius': '0px', 'border-bottom-left-radius': '0px', 'border-bottom-right-radius': '0px',
          'background-color': 'transparent', 'overflow-x': 'visible', 'overflow-y': 'visible', 'letter-spacing': '0px', 'text-align': 'left', 'grid-template-columns': 'none', 'align-self': 'auto', 'z-index': 'auto', 'max-height': 'none', 'object-position': '50% 50%'}
 def fix(p, v):
@@ -76,7 +76,7 @@ def page_html(key):
     h = re.sub(r'href="#/([\w-]+)"', lambda m: f'href="{ROUTES[m.group(1)]}"', h)
     return h.replace('#0F1416', T.INK).replace('#D6FF3D', T.HV)
 
-def run(key):
+def run(key, reg=None):
     css = open('style.css').read() + open('pages.css').read() + open('trobexis.css').read()
     body = page_html(key)
     doc = f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{T.font}{css}</style></head><body><div class="frame"><main id="wf" class="page">{body}</main></div></body></html>'.replace('#0F1416', T.INK).replace('#D6FF3D', T.HV)
@@ -86,16 +86,18 @@ def run(key):
         # tag every element, name the unclassed ones, swap photo boxes for images
         tree = pg.evaluate(r'''() => { let n = 0; const root = document.querySelector('#wf');
           root.querySelectorAll('*').forEach(el => { if (el.closest('svg') && el.tagName !== 'svg') return; el.dataset.wf = 'e' + (n++);
+            if (el.tagName === 'SPAN' && !el.closest('p')) { el.dataset.div = '1'; if (getComputedStyle(el).display === 'inline') el.dataset.inl = '1'; }
             if (!el.getAttribute('class') && el.tagName !== 'BR') { const par = el.parentElement.closest('[class]'); const base = (par.getAttribute('class') || 'x').split(' ').filter(c => !c.startsWith('is-') && !c.startsWith('img-'))[0]; el.dataset.auto = base + '-' + ({ SPAN: 'label', B: 'value', P: 'text', A: 'link', DIV: 'item', LI: 'item', UL: 'list' }[el.tagName] || el.tagName.toLowerCase()); } });
           return n; }''')
         for bp, w in WIDTHS:
             pg.set_viewport_size({'width': w, 'height': 900}); pg.wait_for_timeout(120)
             for wid, d in pg.evaluate(JS, w): per.setdefault(wid, {})[bp] = d
-        info = pg.evaluate(r'''() => [...document.querySelectorAll('#wf [data-wf]')].map(el => [el.dataset.wf, el.tagName.toLowerCase(), el.getAttribute('class') || '', el.dataset.auto || ''])''')
+        info = pg.evaluate(r'''() => [...document.querySelectorAll('#wf [data-wf]')].map(el => [el.dataset.wf, el.tagName.toLowerCase(), el.getAttribute('class') || '', el.dataset.auto || '', el.dataset.inl || ''])''')
+        pg.evaluate(r'''() => document.querySelectorAll('#wf span[data-div]').forEach(el => { const d = document.createElement('div'); for (const a of el.attributes) d.setAttribute(a.name, a.value); while (el.firstChild) d.appendChild(el.firstChild); el.replaceWith(d); })''')
         outer = pg.evaluate("document.querySelector('#wf').innerHTML"); b.close()
     # ---- classes ----
     sig = {}; names = {}
-    for wid, tag, cls, auto in info:
+    for wid, tag, cls, auto, inl in info:
         if tag == 'br': continue
         cs = [c for c in cls.split() if not c.startswith('img-')] or [auto]
         img = next((c[4:] for c in cls.split() if c.startswith('img-')), None)
@@ -106,54 +108,47 @@ def run(key):
         for bp, _ in WIDTHS:
             d[bp] = {p: v for p, v in ((p, fix(p, v)) for p, v in per[wid][bp].items()) if v is not None}
             if 'text-wrap-mode' in d[bp]: d[bp]['white-space'] = 'nowrap' if d[bp].pop('text-wrap-mode') == 'nowrap' else 'normal'
+            if inl: d[bp].setdefault('display', 'inline')
         names[wid] = (base[0], tuple(combos), img, tag, d)
-    # same class list but different styles in different places -> add a numbered combo
+    # same class list but different styles in different places -> a numbered combo, numbered the same on every page
+    REG = reg if reg is not None else {'variants': {}, 'full': {}}
     groups = {}
     for wid, (b0, co, img, tag, d) in names.items(): groups.setdefault((b0, co), []).append(wid)
-    final = {}; notes = []
+    final = {}; notes = []; rules = {}
     for (b0, co), wids in groups.items():
-        var = []
+        gk = ' '.join((b0,) + co); known = REG['variants'].setdefault(gk, []); fresh = {}
         for wid in wids:
-            j = json.dumps(names[wid][4], sort_keys=True)
-            k = next((i for i, (jj, _) in enumerate(var) if jj == j), None)
-            if k is None: var.append((j, [wid])); k = len(var) - 1
-            else: var[k][1].append(wid)
-        var.sort(key=lambda x: -len(x[1]))
-        for i, (j, ws) in enumerate(var):
-            c2 = co + ((f'is-v{i+1}',) if i else ())
-            if i: notes.append(f'{b0} {" ".join(co)} -> is-v{i+1} x{len(ws)}')
-            for wid in ws: final[wid] = (b0, c2)
-    # ---- css ----
-    rules = {}
-    for wid, (b0, c2) in final.items():
-        d = names[wid][4]; img = names[wid][2]; key2 = (b0, c2)
-        if key2 in rules: continue
-        if img:
-            for bp in d: d[bp].setdefault('object-fit', 'cover')
-        rules[key2] = d
-    def block(sel, decl): return sel + '{' + ';'.join(f'{p}:{v}' for p, v in sorted(decl.items())) + '}' if decl else ''
+            d = names[wid][4]
+            if names[wid][2]:
+                for bp in d: d[bp].setdefault('object-fit', 'cover')
+            j = json.dumps(d, sort_keys=True)
+            if j not in known: fresh.setdefault(j, []).append(wid)
+        for j, ws in sorted(fresh.items(), key=lambda x: -len(x[1])): known.append(j)
+        for wid in wids:
+            i = known.index(json.dumps(names[wid][4], sort_keys=True)); c2 = co + ((f'is-v{i+1}',) if i else ())
+            final[wid] = (b0, c2); nm = ' '.join((b0,) + c2)
+            if nm not in REG['full']: REG['full'][nm] = names[wid][4]
+            rules[(b0, c2)] = names[wid][4]
+            if i: notes.append(f'{gk} -> is-v{i+1}')
+    INH = {'color', 'font-size', 'font-family', 'font-weight', 'line-height', 'letter-spacing', 'text-align', 'white-space', 'text-transform', 'font-style'}
     css_by = {}
-    for (b0, c2), d in rules.items():
-        chain = ''.join('.' + c for c in (b0,) + c2)
-        # a combo only carries what differs from its base class
-        basekey = (b0, ()); bd = rules.get(basekey) if c2 else None
-        parts = {}
-        prev = None
+    for (b0, c2), T2 in rules.items():
+        B = REG['full'].get(b0) if c2 else None; have = {}; parts = {}
         for bp, _ in WIDTHS:
-            cur = dict(d[bp])
-            if prev is None: emit = cur
-            else:
-                emit = {p: v for p, v in cur.items() if prev.get(p) != v}
-                for p in prev:
-                    if p not in cur: emit[p] = RESET.get(p) or notes.append(f'no reset for {p} on {chain} at {bp}') or prev[p]
-            if bd is not None and prev is None:
-                emit = {p: v for p, v in emit.items() if not all(bd[x].get(p) == v for x, _ in WIDTHS)}
-            parts[bp] = emit; prev = cur
+            e = {}
+            for p in sorted(set(T2[bp]) | set(have) | (set(B[bp]) if B else set())):
+                want = T2[bp].get(p); cur = have[p] if p in have else (B[bp].get(p) if B else None)
+                if want is None:
+                    if cur is None: continue
+                    want = RESET.get(p) or ('inherit' if p in INH else None)
+                    if want is None: notes.append(f'no reset for {p} on {b0} {" ".join(c2)} at {bp}'); continue
+                if cur != want: e[p] = want; have[p] = want
+            parts[bp] = e
         css_by[(b0, c2)] = parts
     # ---- html: rewrite classes, photos become images ----
     def tidy(h):
         h = re.sub(r'(<[^>]*? class="[^"]*"[^>]*?) class="[^"]*"', r'\1', h)
-        return re.sub(r' data-(auto|icon|wf)="[^"]*"', '', h)
+        return re.sub(r' data-(auto|icon|wf|div|inl)="[^"]*"', '', h)
     def cls_attr(m):
         wid = m.group(2)
         if wid not in final: return m.group(0)
@@ -179,6 +174,7 @@ def run(key):
         css_by[('hero_photo', ())]['main'].update({'position': 'relative'})
     css_by[('page-wrapper', ())] = {'main': {'background-color': 'var(--_color---background--primary)', 'color': 'var(--_color---text--primary)', 'font-family': '"Funnel Sans Local", Arial, sans-serif', 'font-size': '16px', 'line-height': '24px', 'overflow-x': 'hidden'}, 'medium': {}, 'small': {}, 'tiny': {}}
     json.dump(dict(html=html, svgs=svgs, css={' '.join((k[0],) + k[1]): v for k, v in css_by.items()}, notes=notes), open(f'{OUT}/{key}.json', 'w'), ensure_ascii=False)
-    print(key, len(html) // 1024, 'KB html', len(css_by), 'classes', len(notes), 'notes'); print('\n'.join(notes[:40]))
+    print(key, len(html) // 1024, 'KB html', len(css_by), 'classes', len(set(notes)), 'notes')
+    return [n for n in dict.fromkeys(notes) if n.startswith('no reset')]
 
 if __name__ == '__main__': run(sys.argv[1])

@@ -3,8 +3,11 @@
 Site `6b2db2c7d719e4772efd18b5`, staging https://trobexis-nouveau.webflow.io. The live gettrobexis.com site is never touched.
 
 ## State (25 Dec 2026)
-- Home is built and published to staging: all ten sections, photos (AVIF), world map (WebP), fonts, favicon.
-- Not built yet: the other twelve pages, global components (navbar, CTA, footer are plain elements on Home), CMS collections, interactions, hover states, mobile menu, page titles and meta, 404.
+- All fifteen pages are built and published to staging (IDs in `ids.json`): Home, Platform, Industries, four industry pages (folder `industry`), Partners, About, Our experts, Insights, one article (folder `insight`), Contact, Book a demo, Privacy policy.
+- Navbar, CTA and Footer are components (group Global), used on every page.
+- Every page has a title and meta description.
+- Not built yet: CMS collections (industry pages and the article are static pages for now), interactions, hover states, mobile menu, 404, Open Graph image, form label `for` links and success/error copy, page links (links are plain URLs).
+- Build with `python3 ../webflow/site.py` from `builder/`; it writes `out/pages/<page>.html` and `.css` and the shared `out/registry.json`.
 - Colours are raw `var(--_color---…)` references. They resolve on the published site but are not bound to variables in the Designer.
 
 ## whtml builder traps found on Home
@@ -13,6 +16,11 @@ Site `6b2db2c7d719e4772efd18b5`, staging https://trobexis-nouveau.webflow.io. Th
 3. **`update_style` with no parent picks the first style of that name**, not the parentless one. Always pass `parent_style_names` for combos.
 4. Resending CSS for an existing class makes a `name-1` duplicate. `out/sent.json` lists what has been sent.
 5. `css` cannot be a file reference; `html` can (`sha256:<hex>:<path>`, 2,000+ characters).
+
+6. **A base class first used only as a combo parent is created empty.** Sending its CSS later lands on a `name-1` copy (`section_story-1` did this). Fix: copy the properties onto the original, move the element back, delete the copy. `site.py` now only helps when the base's styles are already known from an earlier page.
+7. **Whole pages go in as one action** (`page-wrapper` root, HTML by file reference). `span` is converted to `div` first (`display:inline` where it was inline), which stopped the dropped-label bug on all fourteen pages.
+8. **Image `src` set to the asset's S3 `hostedUrl`** links the managed asset on insert, so no `set_image_asset` pass is needed.
+9. **Forms:** the class on `<form>` lands on Webflow's Form Block wrapper. The inner form gets `form_inner` (`display: contents`), the submit becomes an input (`button is-submit`, label via the `buttonText` setting, no icon), and renaming a field can change its id's case.
 
 ## Checks after each publish (run in a signed-in browser on staging)
 - No stylesheet rule whose selector is a bare `.is-*` combo name (`.is-v2`, `.is-active`).

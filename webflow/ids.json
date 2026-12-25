@@ -122,5 +122,43 @@
   "Accent/Main": "--_accent---accent--main",
   "Accent/Deep": "--_accent---accent--deep",
   "Accent/Muted Text": "--_accent---accent--muted-text"
+ },
+ "pages": {
+  "home": "6b2db2c8d719e4772efd18c1",
+  "platform": "6b2dc8efc4e1c1233f2b2b75",
+  "industries": "6b2dc8efff61fbea0cd774a9",
+  "energy": "6b2dc8f0bbd8a01c45cb9f10",
+  "mining": "6b2dc8f0feb4e151e9e20888",
+  "renewables": "6b2dc8f1b06618e875969674",
+  "marine": "6b2dc8f1ef85cd6e44a020b2",
+  "partners": "6b2dc8f2789f88a06312b9c7",
+  "about": "6b2dc8f2dc397e80d800aef6",
+  "experts": "6b2dc8f3dc397e80d800af18",
+  "insights": "6b2dc8f3bbd8a01c45cba0bb",
+  "insight": "6b2dc8f47a308afa5fc43616",
+  "contact": "6b2dc8f4b79008d2585cb9b2",
+  "demo": "6b2dc8f55965fd3ad02498a4",
+  "privacy": "6b2dc8f5ff61fbea0cd776c9"
+ },
+ "folders": {
+  "industry": "6b2dc89a6656c3e24eb23a09",
+  "insight": "6b2dc8cdd388d73bf179e582"
+ },
+ "components": {
+  "Navbar": "24f555b8-931e-6a66-e313-2bcee02fbf8e",
+  "CTA": "94dab3fe-c0d6-aa18-1c20-a2d6642c4c9e",
+  "Footer": "234595de-bb97-d05d-fcdd-fb9793ae650c"
+ },
+ "assets": {
+  "hero": "6b2db9f57a308afa5fc15c56",
+  "energy": "6b2db9ee3a2649214c1b3ea1",
+  "mining": "6b2db9f04d4bd269b7b648c7",
+  "wind": "6b2db9f1ff5663f9d6e1864b",
+  "boat": "6b2db9f4ff5663f9d6e1867b",
+  "camp": "6b2db9f22332a0680fdb56f2",
+  "worker": "6b2db9f32332a0680fdb5712",
+  "ops": "6b2db9f5feb4e151e9e06299",
+  "ship": "6b2db9f57790490853165aec",
+  "map": "6b2dbd21b93c53c59e2b379e"
  }
 }
