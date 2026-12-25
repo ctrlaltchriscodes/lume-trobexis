@@ -53,3 +53,6 @@ button.button{border:0;cursor:pointer;font:inherit}
 .is-live .steps .step:nth-child(4),.is-live .steps .step:nth-child(4) .step_bar{transition-delay:1.35s}
 .is-live .steps .step:nth-child(5),.is-live .steps .step:nth-child(5) .step_bar{transition-delay:1.8s}
 @media (prefers-reduced-motion:reduce){.is-live .steps .step{opacity:1;transition:none}.is-live .steps .step_bar{transform:none;transition:none}}
+/* Other industries follows a white section on industry pages, so it needs its own top padding */
+.section_next{padding-top:136px}
+@container (max-width:600px){.section_next{padding-top:80px}}
