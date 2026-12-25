@@ -41,3 +41,6 @@ button.button{border:0;cursor:pointer;font:inherit}
 @container (max-width:1279px){.year_row{grid-template-columns:56px 190px minmax(0,1fr);gap:16px}.year_row.is-partner{grid-template-columns:150px 170px minmax(0,1fr)}}
 @container (max-width:991px){.year_row.is-partner{grid-template-columns:minmax(0,1fr);gap:4px}}
 @container (min-width:601px) and (max-width:1279px){.code{padding:16px}.code_line{font-size:10.5px}}
+
+.section_spec{padding-bottom:56px}
+@container (max-width:600px){.section_spec{padding-bottom:40px}}
